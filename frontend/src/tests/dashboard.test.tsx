@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AppRoutes } from "../App";
 import { api } from "../services/api";
+import { User } from "../types";
 
 const mockUserAdmin = {
   id: 1,
@@ -152,7 +153,7 @@ const mockDevices = {
   remote_ota_note: "Remote OTA disabled",
 };
 
-function setupMockApi(userObj = mockUserAdmin) {
+function setupMockApi(userObj: User = mockUserAdmin) {
   vi.spyOn(api, "get").mockImplementation(async (path: string) => {
     if (path.startsWith("/api/v1/auth/me")) return userObj;
     if (path.startsWith("/api/v1/telemetry/latest")) return mockReading;
@@ -232,7 +233,7 @@ describe("Dashboard Core, Navigation, KPIs, and Live Sensors", () => {
     vi.restoreAllMocks();
     localStorage.clear();
     // Mock WebSocket cleanly
-    global.WebSocket = vi.fn().mockImplementation(() => ({
+    globalThis.WebSocket = vi.fn().mockImplementation(() => ({
       send: vi.fn(),
       close: vi.fn(),
       readyState: 1,

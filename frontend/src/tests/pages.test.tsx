@@ -200,7 +200,7 @@ describe("Secondary SCADA Pages (Health, AI, Alerts, Analytics, History, Reports
   beforeEach(() => {
     vi.restoreAllMocks();
     localStorage.setItem("thm_access_token", "fake-jwt");
-    global.WebSocket = vi.fn().mockImplementation(() => ({
+    globalThis.WebSocket = vi.fn().mockImplementation(() => ({
       send: vi.fn(),
       close: vi.fn(),
       readyState: 1,
