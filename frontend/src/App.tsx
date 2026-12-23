@@ -48,14 +48,14 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#080d17] p-6 text-slate-200">
+        <div className="flex min-h-screen items-center justify-center bg-[#f5f7fa] p-6 text-slate-800">
           <div className="scada-card max-w-md p-6">
-            <h1 className="text-lg font-semibold text-red-400">Dashboard Render Error</h1>
-            <p className="mt-2 text-xs text-slate-400">{this.state.message}</p>
+            <h1 className="text-lg font-semibold text-red-700">Dashboard Render Error</h1>
+            <p className="mt-2 text-xs text-slate-600">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-lg bg-cyan-600 px-4 py-2 text-xs font-medium text-white"
+              className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white"
             >
               Reload Console
             </button>
@@ -71,7 +71,7 @@ const ProtectedRoute: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { user, isLoading } = useAuth();
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080d17] text-xs text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#f5f7fa] text-xs text-slate-600">
         Initializing SCADA Console...
       </div>
     );
@@ -83,7 +83,7 @@ const ProtectedRoute: React.FC<{ children: ReactNode }> = ({ children }) => {
 };
 
 const PageLoader = () => (
-  <div className="scada-card p-8 text-center text-xs text-slate-400">Loading module...</div>
+  <div className="scada-card p-8 text-center text-xs text-slate-600">Loading module...</div>
 );
 
 export const AppRoutes: React.FC = () => {

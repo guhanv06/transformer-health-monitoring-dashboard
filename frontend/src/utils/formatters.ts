@@ -42,7 +42,7 @@ export function formatMetric(
 export function getHealthColor(score: number | null | undefined): string {
   if (score === null || score === undefined) return "#64748b";
   if (score >= 90) return "#10b981";
-  if (score >= 75) return "#38bdf8";
+  if (score >= 75) return "#2563eb";
   if (score >= 50) return "#f59e0b";
   return "#ef4444";
 }
@@ -52,16 +52,16 @@ export function getConditionBadgeClass(condition: string | null | undefined): st
     case "NORMAL":
     case "ONLINE":
     case "Low":
-      return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+      return "bg-emerald-500/15 text-emerald-700 border-emerald-500/30";
     case "WARNING":
     case "Moderate":
-      return "bg-amber-500/15 text-amber-400 border-amber-500/30";
+      return "bg-amber-500/15 text-amber-700 border-amber-500/30";
     case "CRITICAL":
     case "High":
     case "Critical":
-      return "bg-red-500/15 text-red-400 border-red-500/30";
+      return "bg-red-500/15 text-red-700 border-red-500/30";
     default:
-      return "bg-slate-500/15 text-slate-400 border-slate-600/40";
+      return "bg-slate-500/15 text-slate-600 border-slate-300";
   }
 }
 

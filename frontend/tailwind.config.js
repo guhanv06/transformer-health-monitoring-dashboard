@@ -10,11 +10,11 @@ export default {
       },
       colors: {
         scada: {
-          bg: "#080d17",
-          surface: "#0f1726",
-          card: "#131d31",
-          border: "#1e2d47",
-          accent: "#38bdf8",
+          bg: "#f5f7fa",
+          surface: "#ffffff",
+          card: "#ffffff",
+          border: "#e2e8f0",
+          accent: "#2563eb",
         },
       },
     },

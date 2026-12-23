@@ -53,21 +53,21 @@ export const SimulationBanner: React.FC = () => {
   return (
     <div className="scada-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700">
           <FlaskConical className="h-4 w-4" />
         </div>
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-800">
             Simulation Engine Control
             <span
               className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                running ? "bg-amber-500/20 text-amber-300" : "bg-slate-700/60 text-slate-400"
+                running ? "bg-amber-500/20 text-amber-700" : "bg-slate-200 text-slate-600"
               }`}
             >
               {running ? `RUNNING • TICK ${simulationStatus?.tick_count ?? 0}` : "IDLE"}
             </span>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600">
             Simulated readings pass through the full backend validation, AI, health, and alert pipeline.
           </p>
         </div>
@@ -107,7 +107,7 @@ export const SimulationBanner: React.FC = () => {
               type="button"
               onClick={handleStart}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-cyan-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500 disabled:opacity-50"
             >
               <Play className="h-3.5 w-3.5" />
               {running ? "Apply" : "Start Simulation"}
@@ -116,7 +116,7 @@ export const SimulationBanner: React.FC = () => {
               type="button"
               onClick={handleStop}
               disabled={busy || !running}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 transition hover:bg-slate-200 disabled:opacity-40"
             >
               <Square className="h-3.5 w-3.5" />
               Stop
@@ -125,7 +125,7 @@ export const SimulationBanner: React.FC = () => {
               type="button"
               onClick={handleReset}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-40"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset

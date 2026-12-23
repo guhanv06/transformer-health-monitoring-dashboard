@@ -12,6 +12,7 @@ test("Complete operator E2E workflow: login -> simulation -> overheating alerts 
   // 2. Dashboard loads
   await expect(page.getByRole("heading", { name: "Transformer Overview" })).toBeVisible({ timeout: 15000 });
 
+  await page.getByText("Simulation controls", { exact: true }).click();
   // 3. Reset any prior simulation and start Overheating scenario at 5x speed
   await page.getByRole("button", { name: /Reset/i }).click();
   await page.getByLabel("Simulation scenario").selectOption("overheating");
@@ -46,6 +47,7 @@ test("Complete operator E2E workflow: login -> simulation -> overheating alerts 
 
   // Stop simulation cleanly
   await page.getByRole("link", { name: "Overview" }).click();
+  await page.getByText("Simulation controls", { exact: true }).click();
   await page.getByRole("button", { name: "Stop" }).click();
 
   // 10. User views historical analytics
@@ -53,6 +55,7 @@ test("Complete operator E2E workflow: login -> simulation -> overheating alerts 
   await expect(page.getByRole("heading", { name: "Sensor Analytics" })).toBeVisible();
 
   // 11. User downloads a report
+  await page.getByText("Advanced tools", { exact: true }).click();
   await page.getByRole("link", { name: "Reports" }).click();
   await expect(page.getByRole("heading", { name: "Engineering Reports" })).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
