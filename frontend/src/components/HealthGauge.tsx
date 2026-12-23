@@ -24,7 +24,7 @@ export const HealthGauge: React.FC<HealthGaugeProps> = ({ score, category, size 
           cy={size / 2}
           r={radius}
           fill="transparent"
-          stroke="#1e293b"
+          stroke="#e2e8f0"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -41,10 +41,10 @@ export const HealthGauge: React.FC<HealthGaugeProps> = ({ score, category, size 
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-mono text-2xl font-semibold text-white">
+        <span className="font-mono text-2xl font-semibold text-slate-900">
           {valid ? Math.round(clamped) : "--"}
         </span>
-        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
           {valid ? category || "Score" : "No Data"}
         </span>
       </div>

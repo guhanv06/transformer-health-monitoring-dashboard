@@ -254,7 +254,7 @@ describe("Dashboard Core, Navigation, KPIs, and Live Sensors", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/Invalid username or password/i);
   });
 
-  it("renders overview dashboard, all 10 nav links, KPI cards, and simulation controls", async () => {
+  it("renders overview dashboard, primary and advanced nav links, KPI cards, and simulation controls", async () => {
     localStorage.setItem("thm_access_token", "fake-jwt");
     setupMockApi(mockUserAdmin);
 
@@ -267,7 +267,8 @@ describe("Dashboard Core, Navigation, KPIs, and Live Sensors", () => {
     expect(await screen.findByText("Transformer Overview")).toBeInTheDocument();
     expect(screen.getByTestId("operating-mode-badge")).toHaveTextContent("SIMULATION MODE");
 
-    // All 10 navigation menu items
+    fireEvent.click(screen.getByText("Advanced tools"));
+    // Navigation remains available under primary and advanced groups
     for (const label of [
       "Overview",
       "Live Monitoring",

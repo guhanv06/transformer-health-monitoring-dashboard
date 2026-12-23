@@ -26,23 +26,23 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#080d17] px-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0f1726] p-7 shadow-xl">
+    <div className="flex min-h-screen items-center justify-center bg-[#f5f7fa] px-4">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-[#ffffff] p-7 shadow-lg">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500/30 bg-blue-500/10 text-blue-700">
             <Radio className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-white">TransGuard AI SCADA</h1>
-            <p className="text-xs text-slate-400">
-              Transformer Health Monitoring &amp; Predictive Maintenance
+            <h1 className="text-lg font-semibold text-slate-900">TransGuard</h1>
+            <p className="text-xs text-slate-600">
+              Transformer monitoring workspace
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="username" className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label htmlFor="username" className="mb-1.5 block text-xs font-medium text-slate-700">
               Operator Username
             </label>
             <div className="relative">
@@ -62,7 +62,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-slate-700">
               Password
             </label>
             <div className="relative">
@@ -82,7 +82,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {error && (
-            <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+            <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-700">
               {error}
             </div>
           )}
@@ -90,14 +90,14 @@ export const LoginPage: React.FC = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-cyan-600 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:opacity-50"
+            className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
           >
-            {submitting ? "Authenticating..." : "Sign In to Monitoring Console"}
+            {submitting ? "Authenticating..." : "Sign In"}
           </button>
         </form>
 
-        <div className="mt-6 border-t border-slate-800 pt-4 text-[11px] text-slate-500">
-          Authorized utility personnel only. All actions and acknowledgements are audit-logged.
+        <div className="mt-6 border-t border-slate-200 pt-4 text-[11px] text-slate-500">
+          Authorized access · Open Lab monitoring prototype
         </div>
       </div>
     </div>

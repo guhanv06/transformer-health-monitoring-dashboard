@@ -1,399 +1,94 @@
 import React from "react";
-import {
-  AlertTriangle,
-  ArrowDownRight,
-  ArrowUpRight,
-  Cpu,
-  Flame,
-  Minus,
-  Radio,
-  Thermometer,
-  Zap,
-} from "lucide-react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Activity, AlertTriangle, Cpu, Radio, Thermometer, Zap } from "lucide-react";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts";
 import { HealthGauge } from "../components/HealthGauge";
 import { SimulationBanner } from "../components/SimulationBanner";
 import { StatusBadge } from "../components/StatusBadge";
 import { useTelemetry } from "../context/TelemetryContext";
-import { formatIST, formatShortTimeIST } from "../utils/formatters";
+import { formatIST, formatShortTimeIST, formatMetric } from "../utils/formatters";
 
-const WINDOWS: { value: "15m" | "1h" | "6h" | "24h" | "7d"; label: string }[] = [
-  { value: "15m", label: "Last 15m" },
-  { value: "1h", label: "Last 1h" },
-  { value: "6h", label: "Last 6h" },
-  { value: "24h", label: "Last 24h" },
-  { value: "7d", label: "Last 7d" },
-];
-
-export const OverviewPage: React.FC = () => {
-  const {
-    latestReading,
-    trendReadings,
-    healthBundle,
-    alertsData,
-    deviceData,
-    trendWindow,
-    setTrendWindow,
-  } = useTelemetry();
-
-  const health = healthBundle?.current_health;
-  const transformer = healthBundle?.transformer;
-  const esp32 = deviceData?.devices.find((d) => d.device_code === "ESP32-001") || deviceData?.devices[0];
-
-  const prevReading =
-    trendReadings.length >= 2 ? trendReadings[trendReadings.length - 2] : null;
-
-  const vCurr = latestReading?.voltage_secondary_v ?? null;
-  const vPrev = prevReading?.voltage_secondary_v ?? null;
-  const vDelta = vCurr !== null && vPrev !== null ? vCurr - vPrev : null;
-
-  const tAvgCurr = latestReading?.avg_temp_c ?? null;
-  const tAvgPrev = prevReading?.avg_temp_c ?? null;
-  const tDelta = tAvgCurr !== null && tAvgPrev !== null ? tAvgCurr - tAvgPrev : null;
-
-  const voltageAbnormal =
-    vCurr !== null &&
-    transformer !== undefined &&
-    (vCurr < transformer.voltage_min_v || vCurr > transformer.voltage_max_v);
-
-  const chartData = trendReadings.map((r) => ({
-    time: formatShortTimeIST(r.timestamp_utc),
-    voltage: r.voltage_secondary_v,
-    avgTemp: r.avg_temp_c,
-    maxTemp: r.max_temp_c,
-  }));
-
-  const renderTrend = (delta: number | null, unit: string) => {
-    if (delta === null) return <span className="text-xs text-slate-500">Awaiting baseline</span>;
-    if (Math.abs(delta) < 0.01) {
-      return (
-        <span className="inline-flex items-center gap-1 text-xs text-slate-400">
-          <Minus className="h-3.5 w-3.5" /> Steady
-        </span>
-      );
-    }
-    if (delta > 0) {
-      return (
-        <span className="inline-flex items-center gap-1 text-xs text-amber-400">
-          <ArrowUpRight className="h-3.5 w-3.5" /> +{delta.toFixed(2)} {unit}
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1 text-xs text-cyan-400">
-        <ArrowDownRight className="h-3.5 w-3.5" /> {delta.toFixed(2)} {unit}
-      </span>
-    );
-  };
-
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-white">
-            Transformer Overview
-          </h1>
-          <p className="text-xs text-slate-400">
-            Real-time single-phase distribution transformer health, LoRa telemetry, and edge anomaly summary
-          </p>
-        </div>
-        {latestReading && (
-          <span className="rounded-md border border-slate-800 bg-[#0f1726] px-2.5 py-1 text-xs text-slate-300">
-            Last Source:{" "}
-            <strong className={latestReading.data_source === "HARDWARE" ? "text-emerald-400" : "text-amber-400"}>
-              {latestReading.data_source}
-            </strong>
-          </span>
-        )}
-      </div>
-
-      <SimulationBanner />
-
-      {/* 6 KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {/* A. Health Score */}
-        <div className="scada-card flex items-center justify-between p-5">
-          <div className="space-y-2">
-            <div className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Transformer Health Score
-            </div>
-            <div className="flex items-center gap-2">
-              <StatusBadge label={health?.condition || "OFFLINE"} />
-            </div>
-            <p className="max-w-[200px] text-xs text-slate-400">
-              {health ? `Category: ${health.category} (${health.fault_risk_level} Risk)` : "No telemetry received yet"}
-            </p>
-          </div>
-          <HealthGauge score={health?.overall_score} category={health?.category} size={112} />
-        </div>
-
-        {/* B. Voltage */}
-        <div className="scada-card flex flex-col justify-between p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Secondary Voltage (6V Sensor)
-            </span>
-            <Zap className="h-4 w-4 text-cyan-400" />
-          </div>
-          <div className="my-2 flex items-baseline gap-2">
-            <span className="font-mono text-3xl font-semibold text-white">
-              {vCurr !== null ? vCurr.toFixed(2) : "No data"}
-            </span>
-            {vCurr !== null && <span className="text-sm text-slate-400">V AC</span>}
-          </div>
-          <div className="flex items-center justify-between">
-            <StatusBadge
-              label={vCurr === null ? "OFFLINE" : voltageAbnormal ? "ABNORMAL" : "NORMAL"}
-              variant={vCurr === null ? "OFFLINE" : voltageAbnormal ? "WARNING" : "NORMAL"}
-            />
-            {renderTrend(vDelta, "V")}
-          </div>
-          <div className="mt-2 text-[11px] text-slate-500">
-            Derived Primary Eq (230V nom):{" "}
-            {latestReading?.voltage_primary_est_v !== null && latestReading?.voltage_primary_est_v !== undefined
-              ? `${latestReading.voltage_primary_est_v.toFixed(1)} V AC`
-              : "No data"}
-          </div>
-        </div>
-
-        {/* C. Average Temperature */}
-        <div className="scada-card flex flex-col justify-between p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Average Temperature (T1–T4)
-            </span>
-            <Thermometer className="h-4 w-4 text-amber-400" />
-          </div>
-          <div className="my-2 flex items-baseline gap-2">
-            <span className="font-mono text-3xl font-semibold text-white">
-              {tAvgCurr !== null ? tAvgCurr.toFixed(1) : "No data"}
-            </span>
-            {tAvgCurr !== null && <span className="text-sm text-slate-400">°C</span>}
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400">Across active channels</span>
-            {renderTrend(tDelta, "°C")}
-          </div>
-        </div>
-
-        {/* D. Maximum Temperature */}
-        <div className="scada-card flex flex-col justify-between p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Maximum Temperature
-            </span>
-            <Flame className="h-4 w-4 text-red-400" />
-          </div>
-          <div className="my-2 flex items-baseline gap-2">
-            <span className="font-mono text-3xl font-semibold text-white">
-              {latestReading?.max_temp_c !== null && latestReading?.max_temp_c !== undefined
-                ? latestReading.max_temp_c.toFixed(1)
-                : "No data"}
-            </span>
-            {latestReading?.max_temp_c !== null && latestReading?.max_temp_c !== undefined && (
-              <span className="text-sm text-slate-400">°C</span>
-            )}
-          </div>
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400">Peak Reporting Sensor</span>
-            <span className="rounded bg-slate-800 px-2 py-0.5 font-mono font-semibold text-cyan-300">
-              {latestReading?.max_temp_sensor || "N/A"}
-            </span>
-          </div>
-        </div>
-
-        {/* E. Active Alerts */}
-        <div className="scada-card flex flex-col justify-between p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Active Alerts
-            </span>
-            <AlertTriangle className="h-4 w-4 text-amber-400" />
-          </div>
-          <div className="my-2 flex items-baseline gap-3">
-            <span className="font-mono text-3xl font-semibold text-white">
-              {alertsData?.active_count ?? 0}
-            </span>
-            <span className="text-xs text-slate-400">unresolved</span>
-          </div>
-          <div className="flex items-center gap-3 text-xs">
-            <span className="text-red-400">
-              Critical: <strong>{alertsData?.critical_count ?? 0}</strong>
-            </span>
-            <span className="text-amber-400">
-              Warning: <strong>{alertsData?.warning_count ?? 0}</strong>
-            </span>
-          </div>
-        </div>
-
-        {/* F. Device Connectivity */}
-        <div className="scada-card flex flex-col justify-between p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              ESP32 &amp; LoRa Connectivity
-            </span>
-            <Radio className="h-4 w-4 text-emerald-400" />
-          </div>
-          <div className="my-2 flex items-center gap-3">
-            <StatusBadge label={`ESP32: ${esp32?.status || "OFFLINE"}`} variant={esp32?.status || "OFFLINE"} />
-            <span className="font-mono text-xs text-slate-300">
-              RSSI: {esp32?.last_rssi !== null && esp32?.last_rssi !== undefined ? `${esp32.last_rssi} dBm` : "N/A"}
-            </span>
-          </div>
-          <div className="text-xs text-slate-400">
-            Last packet: <span className="font-mono text-slate-300">{formatIST(esp32?.last_packet_at)}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Transformer Overview Panel */}
-      <div className="scada-card p-5">
-        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-          <Cpu className="h-4 w-4 text-cyan-400" />
-          Transformer Asset Overview
-        </div>
-        <div className="grid grid-cols-2 gap-4 text-xs sm:grid-cols-3 lg:grid-cols-6">
-          <div>
-            <div className="text-slate-400">Transformer Name</div>
-            <div className="mt-1 font-medium text-slate-100">{transformer?.name || "TR-001"}</div>
-          </div>
-          <div>
-            <div className="text-slate-400">Transformer ID</div>
-            <div className="mt-1 font-mono font-semibold text-cyan-400">
-              {transformer?.transformer_code || "TR-001"}
-            </div>
-          </div>
-          <div>
-            <div className="text-slate-400">Transformer Type</div>
-            <div className="mt-1 font-medium text-slate-100">Single Phase</div>
-          </div>
-          <div>
-            <div className="text-slate-400">Nominal Voltage Config</div>
-            <div className="mt-1 font-mono text-slate-100">
-              {transformer ? `${transformer.nominal_primary_voltage}V / ${transformer.nominal_secondary_voltage}V AC` : "230V / 6V AC"}
-            </div>
-          </div>
-          <div>
-            <div className="text-slate-400">Device Status</div>
-            <div className="mt-1">
-              <StatusBadge label={esp32?.status || "OFFLINE"} />
-            </div>
-          </div>
-          <div>
-            <div className="text-slate-400">Last Communication</div>
-            <div className="mt-1 font-mono text-slate-200">
-              {formatIST(esp32?.last_packet_at)}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Live Trend Charts (Separate charts for Voltage vs Temperature due to distinct units) */}
-      <div className="scada-card p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-white">Live Telemetry Trends</h2>
-            <p className="text-xs text-slate-400">
-              Separate measurement charts for Secondary Voltage (V AC) and Temperatures (°C)
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {WINDOWS.map((w) => (
-              <button
-                key={w.value}
-                type="button"
-                onClick={() => setTrendWindow(w.value)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                  trendWindow === w.value
-                    ? "bg-cyan-600 text-white"
-                    : "border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
-                }`}
-              >
-                {w.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {chartData.length === 0 ? (
-          <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-slate-800 text-xs text-slate-500">
-            No telemetry samples in selected window. Start Simulation Mode or connect ESP32 hardware.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div>
-              <div className="mb-2 text-xs font-medium text-cyan-300">
-                Secondary Voltage Trend (V AC — 6V Nominal)
-              </div>
-              <div className="h-60 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
-                    <YAxis stroke="#64748b" fontSize={11} domain={["auto", "auto"]} unit="V" />
-                    <Tooltip
-                      contentStyle={{ backgroundColor: "#0f1726", borderColor: "#334155", fontSize: 12 }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="voltage"
-                      name="Secondary Voltage (V)"
-                      stroke="#38bdf8"
-                      strokeWidth={2}
-                      dot={false}
-                      connectNulls={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-2 text-xs font-medium text-amber-300">
-                Temperature Trend (°C — Average &amp; Peak)
-              </div>
-              <div className="h-60 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
-                    <YAxis stroke="#64748b" fontSize={11} domain={["auto", "auto"]} unit="°C" />
-                    <Tooltip
-                      contentStyle={{ backgroundColor: "#0f1726", borderColor: "#334155", fontSize: 12 }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="avgTemp"
-                      name="Avg Temp (°C)"
-                      stroke="#f59e0b"
-                      strokeWidth={2}
-                      dot={false}
-                      connectNulls={false}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="maxTemp"
-                      name="Max Temp (°C)"
-                      stroke="#ef4444"
-                      strokeWidth={2}
-                      dot={false}
-                      connectNulls={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+const WINDOWS = ["15m", "1h", "6h", "24h", "7d"] as const;
+function Metric({ label, value, unit, note, icon: Icon }: {
+  label: string; value: number | null | undefined; unit: string; note: string; icon: typeof Thermometer;
+}) {
+  const shown = typeof value === "number" && Number.isFinite(value) ? value.toFixed(2) : "—";
+  return <section className="scada-card min-w-0 p-5">
+    <div className="flex items-center justify-between gap-2">
+      <h2 className="text-sm font-medium text-slate-600">{label}</h2>
+      <span className="rounded-xl bg-blue-50 p-2 text-blue-700"><Icon className="h-4 w-4" /></span>
     </div>
-  );
+    <div className="mt-3 flex items-baseline gap-2"><span className="font-mono text-3xl font-semibold tracking-tight text-slate-900">{shown}</span><span className="text-sm text-slate-500">{unit}</span></div>
+    <p className="mt-2 text-xs leading-relaxed text-slate-500">{note}</p>
+  </section>;
+}
+export const OverviewPage: React.FC = () => {
+  const { latestReading, trendReadings, healthBundle, alertsData, trendWindow, setTrendWindow, activeMode, loading } = useTelemetry();
+  const reading = latestReading?.is_valid ? latestReading : null;
+  const transformer = healthBundle?.transformer;
+  const t1 = reading?.t1_c ?? null, t2 = reading?.t2_c ?? null;
+  const peak = t1 !== null && t2 !== null && Number.isFinite(t1) && Number.isFinite(t2) ? Math.max(t1,t2) : null;
+  const score = peak === null ? null : Math.max(0, Math.min(100, 100 - (peak - 40) * 2.5));
+  const condition = score === null ? "NO DATA" : score >= 80 ? "NORMAL" : score >= 50 ? "WARNING" : "CRITICAL";
+  const source = reading?.data_source;
+  const chartData = trendReadings.filter(r => r.is_valid && source && r.data_source === source).map(r => ({
+    time: formatShortTimeIST(r.timestamp_utc), probe1: r.t1_c, probe2: r.t2_c
+  }));
+  const chartReady = chartData.some(r => r.probe1 != null || r.probe2 != null);
+  const simulated = source === "SIMULATION";
+  const sourceLabel = simulated ? "Simulation" : source === "HARDWARE" ? (activeMode === "LIVE HARDWARE" ? "Hardware · latest sample" : "Hardware · last known sample") : "Awaiting telemetry";
+  return <div className="space-y-6">
+    <header className="flex flex-wrap items-end justify-between gap-3">
+      <div><div className="mb-1 text-xs font-semibold uppercase tracking-widest text-blue-700">Monitoring workspace / Overview</div>
+      <h1 className="text-3xl font-semibold tracking-tight">Transformer Overview</h1>
+      <p className="mt-1 text-sm text-slate-600">Condition monitoring · Open Lab prototype</p></div>
+      <div className="text-right text-xs text-slate-600"><div className="font-semibold">{sourceLabel}</div><div className="mt-1">Last sample: {formatIST(reading?.timestamp_utc)}</div></div>
+    </header>
+    {simulated && <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Simulation data — these readings are not physical transformer measurements.</div>}
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Metric label="Temperature · Probe 1" value={t1} unit="°C" note="DS18B20 · channel T1" icon={Thermometer}/>
+      <Metric label="Temperature · Probe 2" value={t2} unit="°C" note="DS18B20 · channel T2" icon={Thermometer}/>
+      <Metric label="Secondary voltage" value={reading?.voltage_secondary_v} unit="V AC" note={simulated ? "Simulated voltage" : "Calibration not verified"} icon={Zap}/>
+      <Metric label="Load current" value={null} unit="A" note="ACS712 · integration and calibration pending" icon={Activity}/>
+    </div>
+    <div className="grid gap-4 xl:grid-cols-5">
+      <section className="scada-card p-6 xl:col-span-2">
+        <h2 className="text-base font-semibold">Temperature health score</h2><p className="mt-1 text-xs text-slate-500">Rule-based prototype assessment · not full THI</p>
+        <div className="my-6 flex flex-wrap items-center gap-5"><HealthGauge score={score} category="Score / 100" size={132}/>
+          <div className="min-w-0 flex-1"><StatusBadge label={condition}/><div className="mt-3 text-sm font-medium text-slate-600">Peak of two probes</div><div className="mt-1 font-mono text-xl font-semibold">{formatMetric(peak,"°C",2,"—")}</div><div className="mt-1 text-xs text-slate-500">Peak reporting sensor: <span className="font-semibold">{peak === null ? "—" : t1! >= t2! ? "T1" : "T2"}</span></div></div>
+        </div>
+        <div className="border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-600">100 at or below 40°C; decreases to 0 at 80°C. Demonstration thresholds only. Full THI and validated AI prediction pending.</div>
+      </section>
+      <section className="scada-card p-6 xl:col-span-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><h2 className="text-base font-semibold">Temperature trends</h2><p className="mt-1 text-xs text-slate-500">Two probes · {sourceLabel}</p></div>
+          <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">{WINDOWS.map(w => <button type="button" key={w} aria-pressed={trendWindow === w} onClick={() => setTrendWindow(w)} className={"rounded-md px-2.5 py-1.5 text-xs font-medium " + (trendWindow === w ? "bg-white text-blue-700 shadow-sm" : "text-slate-600 hover:bg-white")}>{w}</button>)}</div>
+        </div>
+        <div className="mt-4 h-64 w-full">{chartReady ? <ResponsiveContainer width="100%" height="100%"><LineChart data={chartData}>
+          <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" vertical={false}/><XAxis dataKey="time" stroke="#64748b" fontSize={11} minTickGap={28}/><YAxis stroke="#64748b" fontSize={11} unit="°C" domain={["auto","auto"]}/>
+          <Tooltip contentStyle={{backgroundColor:"#fff",borderColor:"#e2e8f0",borderRadius:12,fontSize:12}}/><Legend wrapperStyle={{fontSize:12}}/>
+          <Line type="monotone" dataKey="probe1" name="Probe 1" stroke="#2563eb" strokeWidth={2.5} dot={chartData.length === 1} connectNulls={false} isAnimationActive={false}/>
+          <Line type="monotone" dataKey="probe2" name="Probe 2" stroke="#0891b2" strokeWidth={2.5} dot={chartData.length === 1} connectNulls={false} isAnimationActive={false}/>
+          </LineChart></ResponsiveContainer> : <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-slate-200 px-5 text-center text-sm text-slate-500">{loading ? "Loading telemetry…" : "No temperature samples in this window. Connect the gateway or use the labelled simulation."}</div>}</div>
+      </section>
+    </div>
+    <div className="grid gap-4 lg:grid-cols-3">
+      <section className="scada-card p-5"><div className="flex items-center gap-2"><Cpu className="h-5 w-5 text-blue-700"/><h2 className="font-semibold">Transformer asset</h2></div>
+        <svg viewBox="0 0 260 110" className="mx-auto mt-3 h-28 w-full" role="img" aria-label="Single phase transformer with two temperature probes; schematic, not measured mounting positions">
+          <rect x="83" y="12" width="94" height="86" rx="12" fill="#f1f5f9" stroke="#94a3b8" strokeWidth="2"/><rect x="105" y="28" width="50" height="54" rx="6" fill="white" stroke="#94a3b8" strokeWidth="5"/>
+          {[0,1,2,3,4].map(i=><g key={i}><path d={"M85 "+(32+i*10)+" H116"} stroke="#2563eb" strokeWidth="5" strokeLinecap="round"/><path d={"M144 "+(32+i*10)+" H175"} stroke="#0891b2" strokeWidth="5" strokeLinecap="round"/></g>)}
+          <path d="M83 30H37 M177 79H223" stroke="#64748b" strokeWidth="1.5" strokeDasharray="4 3"/><circle cx="83" cy="30" r="5" fill="#2563eb"/><circle cx="177" cy="79" r="5" fill="#0891b2"/>
+          <text x="10" y="25" fontSize="10" fill="#334155">Probe 1</text><text x="207" y="94" fontSize="10" fill="#334155">Probe 2</text>
+        </svg><div className="flex justify-between text-sm"><span>{transformer?.transformer_code || "TR-001"}</span><span className="text-slate-600">Single Phase</span></div><p className="mt-2 text-xs text-slate-500">Second node: not commissioned · diagram illustrative</p>
+      </section>
+      <section className="scada-card p-5"><div className="flex items-center gap-2"><Radio className="h-5 w-5 text-blue-700"/><h2 className="font-semibold">LoRa communication</h2></div>
+        <div className="my-5 grid grid-cols-2 gap-3"><div><div className="text-xs text-slate-500">RSSI</div><div className="mt-1 font-mono text-xl font-semibold">{formatMetric(reading?.rssi,"dBm",0,"—")}</div></div><div><div className="text-xs text-slate-500">SNR</div><div className="mt-1 font-mono text-xl font-semibold">{formatMetric(reading?.snr,"dB",2,"—")}</div></div></div>
+        <div className="flex items-center justify-between gap-1 rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-600"><span>Sensor node</span><span aria-hidden="true">→</span><span>Gateway</span><span aria-hidden="true">→</span><span>Dashboard</span></div><p className="mt-3 text-xs text-slate-500">433 MHz · point-to-point · {sourceLabel}</p>
+      </section>
+      <section className="scada-card p-5"><div className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-blue-700"/><h2 className="font-semibold">Active alerts</h2></div>
+        <div className="mt-4 font-mono text-3xl font-semibold">{alertsData ? alertsData.active_count : "—"}</div><p className="mt-2 text-sm text-slate-600">{alertsData ? "Unresolved backend alerts" : "Alert data unavailable"}</p>
+        <div className="mt-4 flex flex-wrap gap-3 text-xs"><span className="text-red-700">Critical: {alertsData?.critical_count ?? "—"}</span><span className="text-amber-700">Warning: {alertsData?.warning_count ?? "—"}</span></div><p className="mt-3 text-xs text-slate-500">Backend thresholds may differ from the prototype temperature score.</p>
+      </section>
+    </div>
+    <details className="scada-card p-4"><summary className="cursor-pointer text-sm font-semibold text-slate-700">Simulation controls</summary><div className="mt-3"><SimulationBanner/></div></details>
+  </div>;
 };

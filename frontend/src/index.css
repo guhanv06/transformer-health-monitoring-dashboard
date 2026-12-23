@@ -1,34 +1,19 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 @layer base {
-  body {
-    background-color: #080d17;
-    color: #e2e8f0;
-  }
-
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #0b1220;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #233350;
-    border-radius: 3px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #334a73;
-  }
+  :root { color-scheme: light; }
+  body { margin: 0; background: #f5f7fa; color: #142238; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { color: #142238; }
+  :focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #f5f7fa; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
 }
-
 @layer components {
-  .scada-card {
-    @apply rounded-xl border border-slate-800/90 bg-[#0f1726] shadow-sm;
-  }
-  .scada-input {
-    @apply rounded-lg border border-slate-700 bg-[#0a101d] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500;
-  }
+  .scada-card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+  .scada-input { @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-500 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
